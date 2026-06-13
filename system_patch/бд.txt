@@ -1,0 +1,140 @@
+-- Роли
+CREATE TABLE roles (
+    role_id INT AUTO_INCREMENT PRIMARY KEY,
+    role_name VARCHAR(45) NOT NULL
+);
+
+-- Пользователи
+CREATE TABLE users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    login VARCHAR(45) NOT NULL UNIQUE,
+    password VARCHAR(45) NOT NULL,
+    role_id INT NOT NULL,
+    full_name VARCHAR(45) NOT NULL,
+    FOREIGN KEY (role_id) REFERENCES roles(role_id)
+);
+
+-- Категории
+CREATE TABLE categories (
+    category_id INT AUTO_INCREMENT PRIMARY KEY,
+    category_name VARCHAR(45) NOT NULL
+);
+
+-- Производители (бренды)
+CREATE TABLE manufacturers (
+    manufacture_id INT AUTO_INCREMENT PRIMARY KEY,
+    manufacture_name VARCHAR(45) NOT NULL
+);
+
+-- Поставщики
+CREATE TABLE suppliers (
+    supplier_id INT AUTO_INCREMENT PRIMARY KEY,
+    supplier_name VARCHAR(45) NOT NULL
+);
+
+-- Единицы измерения
+CREATE TABLE units (
+    unit_id INT AUTO_INCREMENT PRIMARY KEY,
+    unit_name VARCHAR(45) NOT NULL
+);
+
+-- Статусы заказов
+CREATE TABLE order_status (
+    status_id INT AUTO_INCREMENT PRIMARY KEY,
+    status_name VARCHAR(45) NOT NULL
+);
+
+-- Товары
+CREATE TABLE products (
+    product_id INT AUTO_INCREMENT PRIMARY KEY,
+    article VARCHAR(45),
+    product_name VARCHAR(45) NOT NULL,
+    category_id INT NOT NULL,
+    description VARCHAR(100),
+    manufacturer_id INT NOT NULL,
+    supplier_id INT NOT NULL,
+    price INT NOT NULL CHECK (price >= 0),
+    unit_id INT NOT NULL,
+    quantity INT DEFAULT 0 CHECK (quantity >= 0),
+    discount INT DEFAULT 0 CHECK (discount >= 0 AND discount <= 100),
+    image_path VARCHAR(45),
+    FOREIGN KEY (category_id) REFERENCES categories(category_id),
+    FOREIGN KEY (manufacturer_id) REFERENCES manufacturers(manufacture_id),
+    FOREIGN KEY (supplier_id) REFERENCES suppliers(supplier_id),
+    FOREIGN KEY (unit_id) REFERENCES units(unit_id)
+);
+
+-- Заказы
+CREATE TABLE orders (
+    order_id INT AUTO_INCREMENT PRIMARY KEY,
+    product_id INT NOT NULL,
+    status_id INT DEFAULT 1,
+    pickup_point_id INT,
+    order_date DATE DEFAULT (CURRENT_DATE),
+    delivery_date DATE,
+    user_id INT NOT NULL,
+    quantity INT NOT NULL CHECK (quantity > 0),
+    FOREIGN KEY (product_id) REFERENCES products(product_id),
+    FOREIGN KEY (status_id) REFERENCES order_status(status_id),
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+-- =============================================
+-- Заполнение данными
+-- =============================================
+
+-- Роли
+INSERT INTO roles (role_id, role_name) VALUES 
+(1, 'Admin'),
+(2, 'Manager'),
+(3, 'Client');
+
+-- Пользователи
+INSERT INTO users (login, password, role_id, full_name) VALUES 
+('admin', 'admin123', 1, 'Администратор'),
+('manager', 'manager123', 2, 'Иванов Иван'),
+('user', 'user123', 3, 'Петров Петр');
+
+-- Категории
+INSERT INTO categories (category_id, category_name) VALUES 
+(1, 'Кроссовки'),
+(2, 'Ботинки'),
+(3, 'Туфли');
+
+-- Производители
+INSERT INTO manufacturers (manufacture_id, manufacture_name) VALUES 
+(1, 'Nike'),
+(2, 'Adidas'),
+(3, 'Puma');
+
+-- Поставщики
+INSERT INTO suppliers (supplier_id, supplier_name) VALUES 
+(1, 'ООО "СпортТрейд"'),
+(2, 'ООО "ОбувьОпт"'),
+(3, 'ИП "Кузнецов"');
+
+-- Единицы измерения
+INSERT INTO units (unit_id, unit_name) VALUES 
+(1, 'шт'),
+(2, 'пара');
+
+-- Статусы заказов
+INSERT INTO order_status (status_id, status_name) VALUES 
+(1, 'Новый'),
+(2, 'В обработке'),
+(3, 'Выдан');
+
+-- Товары
+INSERT INTO products (product_id, article, product_name, category_id, description, manufacturer_id, supplier_id, price, unit_id, quantity, discount, image_path) VALUES 
+(1, 'NK001', 'Nike Air Max', 1, 'Классические кроссовки', 1, 1, 12000, 1, 10, 20, 'airmax.jpg'),
+(2, 'AD002', 'Adidas Superstar', 1, 'Знаменитые кроссовки', 2, 1, 8500, 1, 2, 0, 'superstar.jpg'),
+(3, 'PU003', 'Puma RS-X', 1, 'Ретро кроссовки', 3, 2, 9500, 1, 0, 0, 'puma.jpg'),
+(4, 'NK004', 'Nike Air Force', 1, 'Классика', 1, 1, 11000, 1, 15, 10, NULL),
+(5, 'AD005', 'Adidas Gazelle', 1, 'Повседневные', 2, 1, 7000, 1, 8, 0, NULL),
+(6, 'NK006', 'Nike Blazer', 1, 'Винтажные', 1, 1, 9000, 1, 5, 25, NULL);
+
+-- Заказы
+INSERT INTO orders (order_id, product_id, status_id, order_date, delivery_date, user_id, quantity) VALUES 
+(1, 1, 2, '2025-12-20', '2025-12-25', 3, 1),
+(2, 2, 1, '2025-12-21', NULL, 3, 2),
+(3, 6, 3, '2025-12-15', '2025-12-18', 3, 1);
